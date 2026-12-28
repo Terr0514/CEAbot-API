@@ -1,42 +1,42 @@
-# CEA Bot API 🤖
+# CEA Bot API
 
 **CEA Bot** es un asistente de ventas impulsado por inteligencia artificial para **CEA: Control y Elementos de Automatización**, una empresa dedicada a la venta de componentes para automatización industrial (sensores, relevadores, PLCs, fuentes de poder, cables y equipos de redes industriales).
 
 El sistema expone una **API REST construida con Django** que conversa con el cliente, consulta el catálogo de productos en tiempo real desde **Odoo** (vía XML-RPC), detecta oportunidades de venta, captura los datos del cliente y envía automáticamente un correo con el *lead* a un agente de ventas.
 
-> 📌 Proyecto de portafolio: este repositorio documenta el **funcionamiento** del sistema.
+> Proyecto de portafolio: este repositorio documenta el **funcionamiento** del sistema.
 
 ---
 
-## 📋 Tabla de contenidos
+## Tabla de contenidos
 
-- [Características](#-características)
-- [Arquitectura y flujo](#-arquitectura-y-flujo)
-- [Tareas del bot](#-tareas-del-bot)
-- [Stack tecnológico](#-stack-tecnológico)
-- [Estructura del proyecto](#-estructura-del-proyecto)
-- [Integración con Odoo](#-integración-con-odoo)
-- [Envío de correos (leads)](#-envío-de-correos-leads)
-- [Catálogo de productos (`pxc_data.json`)](#-catálogo-de-productos-pxc_datajson)
-- [Autor](#-autor)
-- [Derechos reservados](#-derechos-reservados)
-
----
-
-## ✨ Características
-
-- 💬 **Chatbot conversacional** con personalidad de asesor de ventas (*CEA bot*).
-- 🔎 **Búsqueda de productos** por nombre o número de parte (SKU), consultando el catálogo real en Odoo.
-- 🧠 **Orquestación mediante LLM** (OpenRouter / OpenAI) con instrucciones de sistema que definen el comportamiento del bot.
-- 📝 **Captura de datos del cliente**: nombre, correo, teléfono, ciudad de residencia y productos/cantidades.
-- 📧 **Envío automático de leads por correo** (Gmail SMTP), con enrutamiento por ciudad (por ejemplo, Monterrey → correo específico).
-- 🛠️ **Resolución de dudas técnicas** limitadas al ámbito de automatización industrial y redes industriales.
-- 🔐 **Rotación de API keys** (4 llaves de OpenRouter) para balancear el uso.
-- 🌐 **CORS habilitado** para consumo desde aplicaciones front-end.
+- [Características](#características)
+- [Arquitectura y flujo](#arquitectura-y-flujo)
+- [Tareas del bot](#tareas-del-bot)
+- [Stack tecnológico](#stack-tecnológico)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Integración con Odoo](#integración-con-odoo)
+- [Envío de correos (leads)](#envío-de-correos-leads)
+- [Catálogo de productos (`pxc_data.json`)](#catálogo-de-productos-pxc_datajson)
+- [Autor](#autor)
+- [Derechos reservados](#derechos-reservados)
 
 ---
 
-## 🏗 Arquitectura y flujo
+## Características
+
+- **Chatbot conversacional** con personalidad de asesor de ventas (*CEA bot*).
+- **Búsqueda de productos** por nombre o número de parte (SKU), consultando el catálogo real en Odoo.
+- **Orquestación mediante LLM** (OpenRouter / OpenAI) con instrucciones de sistema que definen el comportamiento del bot.
+- **Captura de datos del cliente**: nombre, correo, teléfono, ciudad de residencia y productos/cantidades.
+- **Envío automático de leads por correo** (Gmail SMTP), con enrutamiento por ciudad (por ejemplo, Monterrey → correo específico).
+- **Resolución de dudas técnicas** limitadas al ámbito de automatización industrial y redes industriales.
+- **Rotación de API keys** (4 llaves de OpenRouter) para balancear el uso.
+- **CORS habilitado** para consumo desde aplicaciones front-end.
+
+---
+
+## Arquitectura y flujo
 
 El bot se apoya en un modelo de lenguaje que devuelve **bloques de texto con un formato exacto**. El backend inspecciona la respuesta del modelo con expresiones regulares y decide qué acción ejecutar.
 
@@ -74,7 +74,7 @@ El backend detecta estos bloques en la salida del modelo con `re.search(...)`:
 
 ---
 
-## 🎯 Tareas del bot
+## Tareas del bot
 
 El comportamiento del modelo se define mediante mensajes de sistema que describen tres tareas:
 
@@ -98,7 +98,7 @@ El comportamiento del modelo se define mediante mensajes de sistema que describe
 
 ---
 
-## 🧰 Stack tecnológico
+## Stack tecnológico
 
 | Componente | Tecnología |
 |---|---|
@@ -115,7 +115,7 @@ El comportamiento del modelo se define mediante mensajes de sistema que describe
 
 ---
 
-## 📁 Estructura del proyecto
+## Estructura del proyecto
 
 ```
 CEAbot-API/
@@ -125,7 +125,7 @@ CEAbot-API/
 │   ├── wsgi.py              # Punto de entrada WSGI
 │   └── asgi.py              # Punto de entrada ASGI
 ├── chat/                    # App principal (lógica del chatbot)
-│   ├── views.py             # ⭐ CeaBot_API: toda la lógica del bot
+│   ├── views.py             # CeaBot_API: toda la lógica del bot
 │   ├── urls.py              # Ruta /chatbot/
 │   ├── models.py            # (vacío) modelos de datos
 │   ├── admin.py             # (vacío) registro en el admin
@@ -140,7 +140,7 @@ CEAbot-API/
 
 ---
 
-## 🔌 Integración con Odoo
+## Integración con Odoo
 
 La clase `CeaBot_API` se autentica contra Odoo usando **XML-RPC** al inicializarse:
 
@@ -157,11 +157,11 @@ Al detectar el bloque `BUSCAR_PRODUCTO`, el método `buscarByOdoo()`:
 3. Ejecuta `search_read` sobre el modelo `product.product` buscando por `name`, y obtiene los campos `name`, `default_code` y `list_price`.
 4. Construye una respuesta en texto con los productos encontrados (o el listado de los no encontrados) y solicita los datos del cliente para la cotización.
 
-> 💡 La búsqueda se realiza por el campo `name` del producto en Odoo, que en este contexto corresponde al número de parte (SKU).
+> Nota: la búsqueda se realiza por el campo `name` del producto en Odoo, que en este contexto corresponde al número de parte (SKU).
 
 ---
 
-## 📧 Envío de correos (leads)
+## Envío de correos (leads)
 
 Cuando el modelo devuelve el bloque `REGISTRO_CLIENTE:`, el método `registrarCliente()`:
 
@@ -173,7 +173,7 @@ Cuando el modelo devuelve el bloque `REGISTRO_CLIENTE:`, el método `registrarCl
 
 ---
 
-## 🗂 Catálogo de productos (`pxc_data.json`)
+## Catálogo de productos (`pxc_data.json`)
 
 El archivo `chat/pxc_data.json` contiene un catálogo local de aproximadamente **294 productos** con el número de parte como clave y su descripción:
 
@@ -192,7 +192,7 @@ Este archivo puede usarse como catálogo de respaldo o para búsquedas locales (
 
 ---
 
-## 👤 Autor
+## Autor
 
 **Terr0514** — Repositorio: [github.com/Terr0514/CEAbot-API](https://github.com/Terr0514/CEAbot-API)
 
@@ -200,7 +200,7 @@ Proyecto desarrollado para **CEA: Control y Elementos de Automatización**.
 
 ---
 
-## ©️ Derechos reservados
+## Derechos reservados
 
 © 2026 **CEA: Control y Elementos de Automatización**. Todos los derechos reservados.
 
